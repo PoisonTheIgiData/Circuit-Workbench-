@@ -96,7 +96,7 @@ You can check by hand with **Help → Check for updates…**, and turn automatic
 
 ## A tour in five minutes
 
-The quickest way in is an example:
+On the first start a short **guided tour** points out the main parts of the window (you can take it again from **Help → Take the tour**). The quickest way in is an example:
 
 1. **Open an example.** Use **File → Examples** (or press `Ctrl+Shift+P` and type a name). Try **555 flasher**.
 2. **Press Run** (or `Space`). The LEDs blink and the wires show voltage and current.
@@ -174,6 +174,8 @@ Press **Run** (`Space`). The capacitor charges and discharges, and the LEDs take
 
 Try changing **R2** to 47 kΩ while it runs: it blinks faster. Use the speed menu next to Run to slow time down or speed it up.
 
+**Battery life:** with nothing selected, the circuit panel estimates how long the battery lasts at the current the circuit really draws, and which parts use the most. Set the battery's capacity (mAh) in its settings.
+
 ### Step 4: build it on a breadboard
 
 Open the **Breadboard** tab. The circuit is placed on a real breadboard with resistor colour bands and jumper wires. On the left is a numbered list of **build steps**: tick them off as you go, and click a step to see where that part goes.
@@ -190,20 +192,36 @@ Then you can change it by hand:
 
 - **Drag** parts to move them. `R` rotates, and `B` moves a part to the underside of the board.
 - **Bend wires:** draw them with the wire tool, drag a wire's corner points, and `Shift`+click a wire to add or remove a bend.
+- **Rewire:** **Wire what's missing** adds only the connections still missing and keeps your own wiring; **Clear wiring** removes every wire and trace.
 - **Hover a hole** to see which part and pin it belongs to.
 - **3D view** shows the board as it will look, and **Check** compares it with the schematic.
 - **Export:** a picture, a parts list, a wiring list and 3D models.
 
-If you add parts to the schematic later, the tab shows how many are waiting (**Perfboard · 2**). A banner offers to place them next to what they connect to.
+If you add parts to the schematic later, the tab shows how many are waiting (**Perfboard · 2**). A banner offers to place them next to what they connect to; then **Wire what's missing** connects just those.
 
 ### Step 6: make a printed circuit board
 
-Open the **PCB** tab. The parts are placed automatically; press **Auto route** and the tracks are drawn on one or two layers.
+Open the **PCB** tab. The parts are placed automatically; press **Auto route** and the tracks are drawn on one to six layers, in the background (press **Stop** to cancel). The first time you open the tab, a short tour shows where everything is (**Help → Tour of the circuit board** brings it back).
 
-- **Track** is an interactive router. *Shove* pushes other tracks aside, *Walk around* goes round them, and `V` adds a via.
-- **Check (DRC)** finds tracks too close together, too thin for their current, and other problems.
-- **3D view** shows real-looking parts on the board. Choose the solder mask colour and pad finish.
-- **Manufacturing files** gives you Gerbers, drill files, pick-and-place and a BOM, ready to send to a board maker.
+<img src="docs/images/pcb-zones.png" alt="A four-layer board with a ground plane, a copper zone, a keep-out, a slot, a QR code and a dimension" width="100%">
+
+- **Board shape:** pick a template (Arduino Uno shield, Raspberry Pi HAT, Pico, Eurocard, round 50 mm) or draw any outline, round board, cutouts and slots. Auto place keeps every part inside the shape.
+- **Layers:** 1, 2, 4 or 6 copper layers with an editable stackup. The router uses all of them, routes at 45°, adds wire links on single-sided boards and, if you allow it, blind and buried vias.
+- **Zones:** draw a copper zone (a ground plane, for example) with its net, priority, clearance and thermal reliefs; its pads count as connected, so no tracks are drawn for them. Keep-out areas keep tracks, vias, copper or parts away.
+- **Track** is an interactive router: *Shove* pushes other tracks aside, *Walk around* goes round them, `V` puts a via where the track has reached and carries on on the other layer. **Pair** routes differential pairs; the auto router also routes them side by side and evens out their lengths.
+- **Parts on both sides:** `F` turns a part over to the bottom; its SMD pads go to the bottom copper and its silkscreen to the bottom.
+- **Snapping:** the pointer jumps to pads, track ends and the board edge, with line-up guides; switch it off or set how close it must come under *Show*.
+- **Check (DRC)** finds clearances, the board edge, courtyards, annular rings, drill sizes, keep-outs, silk over pads and more; with *Live check* on, problems are marked as you work. Step through them with `N`, or mark one as fine with a note.
+- **Right-click** anything on the board for what you can do with it; **Ctrl+C / Ctrl+V / Ctrl+D** copy, paste and duplicate drawings, zones, text and holes.
+- **3D view** shows real-looking parts, zones, silkscreen drawings, QR codes and logos. Choose the solder mask colour and pad finish.
+- **Getting it made:** *Manufacturing files* writes Gerber X2 for every layer with a job file, drill files, pick-and-place, a parts list, an IPC-D-356 netlist and a drill map. *JLCPCB files* and *PCBWay files* zip it all in their format, with LCSC part numbers. Panels (V-score or tabs with mouse bites), PDF and SVG plots and a KiCad board are there too, and KiCad boards and footprints can be imported.
+
+<table>
+<tr>
+<td width="50%"><img src="docs/images/pcb-round.png" alt="A round four-layer board, routed at 45 degrees"></td>
+<td width="50%"><img src="docs/images/pcb-zones-3d.png" alt="The four-layer board in 3D with its copper zone and QR code"></td>
+</tr>
+</table>
 
 <br>
 
@@ -252,10 +270,10 @@ ESP32 sketches can serve web pages, and Circuit Workbench shows them.
 - **Libraries:** `WebServer` (with `server.handleClient()` in `loop()`) and `AsyncWebServer`.
 - **Templates:** `%PLACEHOLDER%` values filled in by a processor function.
 - **Requests:** arguments, redirects and forms.
-- **The page:** links, buttons, sliders, checkboxes, drop-downs and forms all work. The usual JavaScript patterns (`fetch('/slider?value='+…)`, `xhr.open("GET", …)`, `location.href = …`) are followed to send the right request.
+- **The page:** links, buttons, sliders, checkboxes, drop-downs and forms all work, and the page's **JavaScript runs**: click and change handlers, `fetch` and `XMLHttpRequest`, timers that poll the board every few seconds, and text the script updates.
 - **Anything else:** type any address into the address bar. **</>** shows the page's HTML.
 
-Text that a page's script would update by itself stays as it was, because scripts don't run.
+WebSockets aren't simulated, so pages that rely on them for live updates won't receive them.
 
 <br>
 
@@ -345,10 +363,10 @@ Parts heat up from the real power they lose (**Parts warm up, overheat and fail*
 
 - **Breadboard:** automatic layout, numbered build steps, colour bands, and a check against the schematic.
 - **Perfboard:** automatic layout and wiring, parts on either side, movable and bendable wires, pin names on hover, and a check.
-- **PCB:** auto place and auto route (1 or 2 layers) and an interactive router (shove, walk around, differential pairs, length tuning). Also net classes and rules, a ground pour, teardrops, a design-rule check, and track current capacity.
+- **PCB:** KiCad-style board design. Any board shape (templates, outlines, cutouts, slots), 1–6 copper layers with a stackup, through, blind, buried and micro vias, parts on both sides. Auto place that keeps parts on the board, and an auto router on every layer with rip-up and retry, 45° tracks, wire links on single-sided boards and differential pairs. An interactive router (shove, walk around, pairs, length tuning). Copper zones and planes with thermal reliefs, keep-outs, drawings, dimensions, QR codes and logos. Net classes and rules, a full design-rule check (live while you work), snapping, align and distribute, a net inspector, and calculators for track width, via current, impedance and clearance.
 - **Looks:** change any part's schematic symbol, footprint, breadboard drawing or 3D model. Real model files work (STEP, WRL, STL, OBJ, GLB).
 - **3D:** realistic, clean and technical styles, with export to PNG, GLB and STEP.
-- **Manufacturing:** Gerbers, drill files, pick-and-place, BOM and a KiCad board file.
+- **Manufacturing:** Gerber X2 with a job file, drill files per via span, pick-and-place, BOM, IPC-D-356, drill map, PDF / SVG plots, panels, JLCPCB / PCBWay order files, KiCad board export and import. The Gerbers are checked against gerbv, an independent Gerber viewer.
 
 </details>
 
@@ -409,6 +427,21 @@ Press `?` in the program for the full list, or `Ctrl+Shift+P` to find any comman
 | `Ctrl+Shift+S` | Save a named version |
 | `Esc` | Cancel / clear the selection |
 
+On the **PCB** tab:
+
+| Keys | Does |
+|---|---|
+| `S` / `X` / `T` / `M` | Select / route a track / text / measure |
+| `V` | A via (while routing: here, then on the other layer) |
+| `Z` / `D` | Draw a copper zone / a dimension |
+| `H` | Highlight the net under the pointer |
+| `R` / `F` | Turn the part (or the selected group) / turn it over to the other side |
+| `N` / `Shift+N` | Next / previous design-check problem |
+| `Ctrl+C` / `Ctrl+V` / `Ctrl+D` | Copy / paste at the pointer / duplicate |
+| Ctrl-click, drag a box | Select several parts |
+| Right-click | What you can do with what is under the pointer |
+| `?` | All of them |
+
 <br>
 
 ## Questions and problems
@@ -447,7 +480,7 @@ That function or library isn't part of the simulation yet. It does nothing, and 
 
 <br>
 
-Fast PWM, switching converters and large circuits need many small time steps. Lower the PWM frequency in your sketch (for example `analogWriteFrequency(pin, 1000)`), or use the speed control to watch it in slow motion.
+Switching converters and large circuits need many small time steps. For microcontroller PWM, keep **Circuit panel → Simulation → PWM** on **Fast** (the default): LEDs, strips and motors get the same average power with far fewer steps. Choose **Exact** only to see the real PWM frequency on the scope or to measure switching losses.
 
 </details>
 
