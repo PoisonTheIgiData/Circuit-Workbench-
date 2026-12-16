@@ -74,7 +74,7 @@ Get the newest version from the **[Releases page](https://github.com/PoisonTheIg
 
 | Your computer | Download | How to install |
 |---|---|---|
-| **Windows** 10 / 11 | `CircuitWorkbench-X.Y.Z-windows-x86_64.zip` | Unzip it anywhere (Desktop, Documents…) and double-click **CircuitWorkbench.exe**. Nothing else to install. |
+| **Windows** 10 / 11 | `CircuitWorkbench-X.Y.Z-windows-x64.zip` | Unzip it anywhere (Desktop, Documents…) and double-click **CircuitWorkbench.exe**. Nothing else to install. |
 | **Linux** (Ubuntu, Debian, Mint…) | `circuit-workbench_X.Y.Z_amd64.deb` | `sudo apt install ./circuit-workbench_X.Y.Z_amd64.deb`. It then appears in your applications menu. |
 | **Linux** (any) | `circuit-workbench-X.Y.Z-linux-x86_64.tar.gz` | Unpack it and run `circuit-workbench`. Run `install.sh` from the same folder to add it to your menu. |
 | **macOS** | Not available yet | A Mac version is planned. |
@@ -116,8 +116,12 @@ On the first start a short **guided tour** points out the main parts of the wind
 | **Header** (top) | File name, menus, the view tabs, a problem counter, and **Run / Step / Reset** with the speed control. |
 | **Parts** (left) | Every part, grouped by kind. Type in **Search parts** (`/`) to find one. |
 | **Tool rail** (floating) | Select, wire, rotate, flip, delete, fit to screen, zoom, check the circuit. |
-| **Inspector** (right) | The selected part's settings and live readings. With nothing selected it shows circuit-wide settings. |
+| **Inspector** (right) | The selected part's settings and live readings. With nothing selected it shows circuit-wide settings. The breadboard, perfboard and PCB keep their settings on the right too. |
 | **Graph** (bottom) | Readings over time. Drag the small bar on top of it to make it taller. |
+
+**Need more room?** Every side panel folds away: click the small **«** or **»** in its top corner and it becomes a thin strip with its name on it; click the strip to bring it back. The program remembers this, in every view, and **View → Parts panel / Settings panel** does the same.
+
+<img src="docs/images/panels-folded.png" alt="The perfboard in 3D with both side panels folded away" width="100%">
 
 <br>
 
@@ -178,7 +182,7 @@ Try changing **R2** to 47 kΩ while it runs: it blinks faster. Use the speed men
 
 ### Step 4: build it on a breadboard
 
-Open the **Breadboard** tab. The circuit is placed on a real breadboard with resistor colour bands and jumper wires. On the left is a numbered list of **build steps**: tick them off as you go, and click a step to see where that part goes.
+Open the **Breadboard** tab. The circuit is placed on a real breadboard with resistor colour bands and jumper wires. On the right is a numbered list of **build steps**: tick them off as you go, and click a step to see where that part goes. Type in **Find a part** (or press `/`) to ring a part on the boards.
 
 Press **Check against the schematic** to make sure the breadboard joins exactly what your drawing joins.
 
@@ -190,12 +194,13 @@ Open the **Perfboard** tab and press **Lay out the schematic**. The parts are pa
 
 Then you can change it by hand:
 
-- **Drag** parts to move them. `R` rotates, and `B` moves a part to the underside of the board.
+- **Drag** parts to move them, or nudge the selected one a hole at a time with the arrow keys. `R` rotates, and `F` moves a part to the underside of the board.
+- **See the solder side:** press `F` with nothing selected (or the ⇆ button) and the board is shown from below, mirrored. Press it again to turn back.
 - **Bend wires:** draw them with the wire tool, drag a wire's corner points, and `Shift`+click a wire to add or remove a bend.
-- **Rewire:** **Wire what's missing** adds only the connections still missing and keeps your own wiring; **Clear wiring** removes every wire and trace.
+- **Rewire:** **Auto route** connects everything again around the parts; **Wire what's missing** adds only the connections still missing and keeps your own wiring; **Remove tracks** removes every wire and trace.
 - **Hover a hole** to see which part and pin it belongs to.
-- **3D view** shows the board as it will look, and **Check** compares it with the schematic.
-- **Export:** a picture, a parts list, a wiring list and 3D models.
+- **3D view** shows the board as it will look. Click a part there and drag it to move it hole by hole. **Check (DRC)** compares the board with the schematic.
+- **Export:** a picture, a parts list, a wiring list and 3D models. Files are named after your circuit, for example `Flasher_PerfBoard.glb` (or `perfboard.glb` before you've saved it).
 
 If you add parts to the schematic later, the tab shows how many are waiting (**Perfboard · 2**). A banner offers to place them next to what they connect to; then **Wire what's missing** connects just those.
 
@@ -209,17 +214,27 @@ Open the **PCB** tab. The parts are placed automatically; press **Auto route** a
 - **Layers:** 1, 2, 4 or 6 copper layers with an editable stackup. The router uses all of them, routes at 45°, adds wire links on single-sided boards and, if you allow it, blind and buried vias.
 - **Zones:** draw a copper zone (a ground plane, for example) with its net, priority, clearance and thermal reliefs; its pads count as connected, so no tracks are drawn for them. Keep-out areas keep tracks, vias, copper or parts away.
 - **Track** is an interactive router: *Shove* pushes other tracks aside, *Walk around* goes round them, `V` puts a via where the track has reached and carries on on the other layer. **Pair** routes differential pairs; the auto router also routes them side by side and evens out their lengths.
-- **Parts on both sides:** `F` turns a part over to the bottom; its SMD pads go to the bottom copper and its silkscreen to the bottom.
+- **Moving parts:** drag them in 2D or in the 3D view, or nudge them with the arrow keys. With **Re-route while moving** on (the default), their tracks are routed again live as you go.
+- **Best of 8:** places and routes the board eight times, each placement a little different, and keeps the one that routes best: fewest connections left, then fewest vias, then the shortest tracks. It runs in the background. On a crowded or single-sided board it often finishes what one try can't.
+- **Parts on both sides:** `F` turns the selected part over to the bottom; its SMD pads go to the bottom copper and its silkscreen to the bottom. With nothing selected, `F` turns the whole view over so you see the board **from below**, in 2D (mirrored) and in 3D.
 - **Snapping:** the pointer jumps to pads, track ends and the board edge, with line-up guides; switch it off or set how close it must come under *Show*.
 - **Check (DRC)** finds clearances, the board edge, courtyards, annular rings, drill sizes, keep-outs, silk over pads and more; with *Live check* on, problems are marked as you work. Step through them with `N`, or mark one as fine with a note.
 - **Right-click** anything on the board for what you can do with it; **Ctrl+C / Ctrl+V / Ctrl+D** copy, paste and duplicate drawings, zones, text and holes.
 - **3D view** shows real-looking parts, zones, silkscreen drawings, QR codes and logos. Choose the solder mask colour and pad finish.
-- **Getting it made:** *Manufacturing files* writes Gerber X2 for every layer with a job file, drill files, pick-and-place, a parts list, an IPC-D-356 netlist and a drill map. *JLCPCB files* and *PCBWay files* zip it all in their format, with LCSC part numbers. Panels (V-score or tabs with mouse bites), PDF and SVG plots and a KiCad board are there too, and KiCad boards and footprints can be imported.
+- **KiCad libraries:** under **KiCad libraries…** add whole footprint libraries (`.pretty` folders) and 3D model folders once. Then search every footprint and press **Use** to give the selected part that footprint, with its 3D model when one of your model folders has it.
+- **Getting it made:** *Manufacturing files* writes Gerber X2 for every layer with a job file, drill files, pick-and-place, a parts list, an IPC-D-356 netlist, a drill map and an **assembly drawing**: a printable PDF with a page per side showing every part's outline, reference, value and pin 1, plus the parts list. *JLCPCB files* and *PCBWay files* zip it all in their format, with LCSC part numbers. Panels (V-score or tabs with mouse bites), PDF and SVG plots and a KiCad board are there too, and KiCad boards and footprints can be imported. Files are named after your circuit, for example `Flasher_PCB-assembly.pdf` (or `pcb-…` before you've saved it).
+- **3D exports** (GLB, STEP) are built in the background, so the program never freezes while it works.
 
 <table>
 <tr>
 <td width="50%"><img src="docs/images/pcb-round.png" alt="A round four-layer board, routed at 45 degrees"></td>
 <td width="50%"><img src="docs/images/pcb-zones-3d.png" alt="The four-layer board in 3D with its copper zone and QR code"></td>
+</tr>
+<tr>
+<td colspan="2"><img src="docs/images/pcb-bottom.png" alt="The board seen from below, mirrored, after pressing F with nothing selected"></td>
+</tr>
+<tr>
+<td colspan="2" align="center">Press <code>F</code> with nothing selected to see the board from below</td>
 </tr>
 </table>
 
@@ -314,7 +329,7 @@ Parts heat up from the real power they lose (**Parts warm up, overheat and fail*
 
 <br>
 
-- **Live simulation:** wire colours by voltage, current shown as moving dots. Edits while running keep the circuit's state.
+- **Live simulation:** wire colours by voltage, current shown as moving dots. Edits while running keep the circuit's state. Fast enough for microcontrollers with LED strips and web pages running together.
 - **Interactive parts:** click switches and buttons, scroll over pots, light sensors, knobs and supplies to change them.
 - **Real failures:** parts heat up, overheat, smoke and fail. Capacitors fail when reversed or over their voltage.
 - **Ratings:** power ratings for resistors, diodes and transistors, with a warning and the next size up when exceeded.
@@ -363,10 +378,10 @@ Parts heat up from the real power they lose (**Parts warm up, overheat and fail*
 
 - **Breadboard:** automatic layout, numbered build steps, colour bands, and a check against the schematic.
 - **Perfboard:** automatic layout and wiring, parts on either side, movable and bendable wires, pin names on hover, and a check.
-- **PCB:** KiCad-style board design. Any board shape (templates, outlines, cutouts, slots), 1–6 copper layers with a stackup, through, blind, buried and micro vias, parts on both sides. Auto place that keeps parts on the board, and an auto router on every layer with rip-up and retry, 45° tracks, wire links on single-sided boards and differential pairs. An interactive router (shove, walk around, pairs, length tuning). Copper zones and planes with thermal reliefs, keep-outs, drawings, dimensions, QR codes and logos. Net classes and rules, a full design-rule check (live while you work), snapping, align and distribute, a net inspector, and calculators for track width, via current, impedance and clearance.
+- **PCB:** KiCad-style board design. Any board shape (templates, outlines, cutouts, slots), 1–6 copper layers with a stackup, through, blind, buried and micro vias, parts on both sides. Auto place that keeps parts on the board, and an auto router on every layer with rip-up and retry, 45° tracks, wire links on single-sided boards and differential pairs. **Best of 8** tries several placements and keeps the best routed one; tracks re-route live while you move a part, in 2D or 3D. KiCad footprint libraries and 3D model folders can be added and used. An interactive router (shove, walk around, pairs, length tuning). Copper zones and planes with thermal reliefs, keep-outs, drawings, dimensions, QR codes and logos. Net classes and rules, a full design-rule check (live while you work), snapping, align and distribute, a net inspector, and calculators for track width, via current, impedance and clearance.
 - **Looks:** change any part's schematic symbol, footprint, breadboard drawing or 3D model. Real model files work (STEP, WRL, STL, OBJ, GLB).
-- **3D:** realistic, clean and technical styles, with export to PNG, GLB and STEP.
-- **Manufacturing:** Gerber X2 with a job file, drill files per via span, pick-and-place, BOM, IPC-D-356, drill map, PDF / SVG plots, panels, JLCPCB / PCBWay order files, KiCad board export and import. The Gerbers are checked against gerbv, an independent Gerber viewer.
+- **3D:** realistic, clean and technical styles, parts you can drag, a view from below, with export to PNG, GLB and STEP (built in the background).
+- **Manufacturing:** Gerber X2 with a job file, drill files per via span, pick-and-place, BOM, IPC-D-356, drill map, assembly drawing (PDF), PDF / SVG plots, panels, JLCPCB / PCBWay order files, KiCad board export and import. The Gerbers are checked against gerbv, an independent Gerber viewer.
 
 </details>
 
@@ -377,8 +392,8 @@ Parts heat up from the real power they lose (**Parts warm up, overheat and fail*
 
 - **Files:** circuits are saved as `.circuit.json`.
 - **Version history:** automatic snapshots while you work, and named versions (`Ctrl+Shift+S`).
-- **Crash recovery:** if the program closes unexpectedly, your unsaved work is offered back next time.
-- **Exports:** parts list (BOM), SPICE and KiCad netlists, SVG / PNG pictures, graph data (CSV). KiCad and SPICE netlists can also be imported.
+- **Crash recovery:** if the program closes unexpectedly, your unsaved work is offered back next time, and a window explains what went wrong with a **Report it…** button that fills in the details for you.
+- **Exports:** parts list (BOM), SPICE and KiCad netlists, SVG / PNG pictures, graph data (CSV). KiCad and SPICE netlists can also be imported. Board files are named after your circuit (`Name_PCB…`, `Name_PerfBoard…`, `Name_Breadboard.png`).
 - **Report a problem** in the Help menu: see [Questions and problems](#questions-and-problems).
 
 </details>
@@ -402,15 +417,29 @@ Everything else works without a key.
 
 ## Keyboard shortcuts
 
-Press `?` in the program for the full list, or `Ctrl+Shift+P` to find any command by name.
+Press `?` in any view for the shortcuts of that view, or `Ctrl+Shift+P` to find any command by name.
+
+**Everywhere** (schematic, breadboard, perfboard and PCB):
 
 | Keys | Does |
 |---|---|
 | `Space` | Run / pause |
-| `/` or `Ctrl+K` | Search parts |
+| `Ctrl+Z` / `Ctrl+Y` | Undo / redo (`Ctrl+Shift+Z` redoes too) |
+| `Ctrl+S` / `Ctrl+O` / `Ctrl+N` | Save / open / new |
+| `Ctrl+Shift+S` | Save a named version |
+| `Ctrl+Shift+P` | All commands |
+| `/` or `Ctrl+K` | Find a part in this view |
+| `?` | The shortcuts of this view |
+| `Esc` | Cancel / clear the selection |
+| `0` or `Home` | Fit to the window |
+| Right-drag, wheel | Pan, zoom |
+
+**Schematic:**
+
+| Keys | Does |
+|---|---|
 | Double-click | On empty space: add a part there. On a part: edit it |
 | Right-click | Actions for a part, wire or the sheet |
-| Right-drag, middle-drag | Pan |
 | Wheel | Zoom, or adjust a pot, light sensor or supply under the cursor |
 | `W` | Wire tool |
 | `M` | Multimeter |
@@ -418,16 +447,23 @@ Press `?` in the program for the full list, or `Ctrl+Shift+P` to find any comman
 | `F` | Flip |
 | Arrow keys | Nudge the selection (`Shift` for 5 steps) |
 | `Del` / `Backspace` | Delete |
-| `Ctrl+Z` / `Ctrl+Y` | Undo / redo |
 | `Ctrl+C` / `X` / `V` | Copy / cut / paste |
 | `Ctrl+D` | Duplicate |
 | `Ctrl+A` | Select all |
-| `0` | Fit the circuit to the screen |
-| `Ctrl+S` / `Ctrl+O` | Save / open |
-| `Ctrl+Shift+S` | Save a named version |
-| `Esc` | Cancel / clear the selection |
 
-On the **PCB** tab:
+**Breadboard:** `Del`, `Ctrl+C` / `X` / `V`, `Ctrl+D` and `Ctrl+A` work on the circuit (the boards follow). Parts are placed from the schematic, so turn and move them there.
+
+**Perfboard:**
+
+| Keys | Does |
+|---|---|
+| `R` | Turn the selected part (or the one you're placing) |
+| `F` | Turn the part over to the other side. Nothing selected: see the board from the other side |
+| Arrow keys | Nudge the part one hole (`Shift` for 5) |
+| `Del` | Take the part or wire off the board |
+| `A` | New wires go round the parts / straight as drawn |
+
+**PCB:**
 
 | Keys | Does |
 |---|---|
@@ -435,12 +471,14 @@ On the **PCB** tab:
 | `V` | A via (while routing: here, then on the other layer) |
 | `Z` / `D` | Draw a copper zone / a dimension |
 | `H` | Highlight the net under the pointer |
-| `R` / `F` | Turn the part (or the selected group) / turn it over to the other side |
+| `R` | Turn the part (or the selected group) |
+| `F` | Turn the part over to the other side. Nothing selected: see the board from below (2D and 3D) |
+| Arrow keys | Nudge the part one grid step (`Shift` for 5); its tracks are routed again |
+| `Ctrl+A` | Select every part |
 | `N` / `Shift+N` | Next / previous design-check problem |
-| `Ctrl+C` / `Ctrl+V` / `Ctrl+D` | Copy / paste at the pointer / duplicate |
+| `Ctrl+C` / `Ctrl+V` / `Ctrl+D` | Copy / paste at the pointer / duplicate drawings, zones, text and holes |
 | Ctrl-click, drag a box | Select several parts |
 | Right-click | What you can do with what is under the pointer |
-| `?` | All of them |
 
 <br>
 
@@ -452,6 +490,24 @@ On the **PCB** tab:
 <br>
 
 The program needs OpenGL 3.1 or newer, which every graphics card from the last ten years has. Update your graphics driver. If the 3D view still fails, the program falls back to drawing it without the graphics card. It is slower but works.
+
+</details>
+
+<details>
+<summary><b>A side panel is gone</b></summary>
+
+<br>
+
+It was folded away. Click the thin strip at the left or right edge of the window (it shows the panel's name), or use **View → Parts panel / Settings panel**.
+
+</details>
+
+<details>
+<summary><b>"Circuit Workbench closed unexpectedly"</b></summary>
+
+<br>
+
+The program stopped because of a mistake in it the last time it ran. Your unsaved work is kept every minute and offered back when it starts. Press **Report it…** in that window: the details of what went wrong are filled in for you, so it can be fixed.
 
 </details>
 
