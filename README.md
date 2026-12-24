@@ -90,6 +90,8 @@ The program checks this page for a newer release when it starts and every 12 hou
 2. Click it to read what's new, then click **Download and install**.
 3. Click **Restart now**. It asks you to save first.
 
+Before it replaces anything, the program checks that the download is exactly the file published on the Releases page (by its SHA-256 checksum), and starts the new version once to see that it runs. If either goes wrong, the version you have stays as it is and the window says why.
+
 You can check by hand with **Help → Check for updates…**, and turn automatic checks off in that same window. If you installed the `.deb` package, the program can't replace itself and opens the download page instead.
 
 <br>
@@ -176,7 +178,7 @@ Press **Run** (`Space`). The capacitor charges and discharges, and the LEDs take
 
 <img src="docs/images/scope.png" alt="Oscilloscope view of the 555 capacitor and output" width="100%">
 
-Try changing **R2** to 47 kΩ while it runs: it blinks faster. Use the speed menu next to Run to slow time down or speed it up.
+Try changing **R2** to 47 kΩ while it runs: it blinks faster. Use the speed menu next to Run to slow time down or speed it up. If the circuit can't keep up with the speed you chose, a small **slow ×…** note appears by the clock; click it (or look at **What slows the simulation** at the top of the Circuit panel) to see which parts take the time, what keeps the steps small, and what to change.
 
 **Battery life:** with nothing selected, the circuit panel estimates how long the battery lasts at the current the circuit really draws, and which parts use the most. Set the battery's capacity (mAh) in its settings.
 
@@ -217,8 +219,11 @@ Open the **PCB** tab. The parts are placed automatically; press **Auto route** a
 - **Moving parts:** drag them in 2D or in the 3D view, or nudge them with the arrow keys. With **Re-route while moving** on (the default), their tracks are routed again live as you go.
 - **Best of 8:** places and routes the board eight times, each placement a little different, and keeps the one that routes best: fewest connections left, then fewest vias, then the shortest tracks. It runs in the background. On a crowded or single-sided board it often finishes what one try can't.
 - **Parts on both sides:** `F` turns the selected part over to the bottom; its SMD pads go to the bottom copper and its silkscreen to the bottom. With nothing selected, `F` turns the whole view over so you see the board **from below**, in 2D (mirrored) and in 3D.
-- **Snapping:** the pointer jumps to pads, track ends and the board edge, with line-up guides; switch it off or set how close it must come under *Show*.
+- **Snapping:** two separate switches under *Show*. **Snap parts to the grid** makes dragged parts land on the grid; turn it off to place them anywhere. **Snap tracks and tools** makes tracks, vias, text and holes jump to pads, track ends and the board edge, with line-up guides; turn it off to put them exactly where you click, or set how close the pointer must come.
 - **Check (DRC)** finds clearances, the board edge, courtyards, annular rings, drill sizes, keep-outs, silk over pads and more; with *Live check* on, problems are marked as you work. Step through them with `N`, or mark one as fine with a note.
+- **Fine-pitch chips:** for chips with pads very close together (a bare ESP32, QFN, small QFP) the auto router first brings a short thin track out of every pad, then goes on from there. The finer width and clearance are net classes of their own (*Fine pitch*), so you can see and change them, and the KiCad export brings them along.
+- **Sensor modules:** the holes for a plug-in module follow the pin row printed on the real one (`AO G + DO` for a KY-038, `VCC GND DO AO` for an MQ-2…), with the names on the silkscreen. Makers differ, so compare with yours: if its pins are in another order, type them into **Pins on your module** as they are printed, and the PCB, the perfboard and the KiCad netlist follow.
+- **Opening an older board:** if a part's footprint has changed since the board was made, a note lists those parts and what no longer fits. **Mend it** routes the connections concerned again (others only where they are in the way), **Show me** marks the parts, **Leave it** keeps the board as it is (and doesn't ask again once you save). Boards made before 2.34 with a Nano, Micro, Pro Mini, Pico, ESP32, ESP8266 or MKR module on them need this: their footprints were mirror images.
 - **Right-click** anything on the board for what you can do with it; **Ctrl+C / Ctrl+V / Ctrl+D** copy, paste and duplicate drawings, zones, text and holes.
 - **3D view** shows real-looking parts, zones, silkscreen drawings, QR codes and logos. Choose the solder mask colour and pad finish.
 - **KiCad libraries:** under **KiCad libraries…** add whole footprint libraries (`.pretty` folders) and 3D model folders once. Then search every footprint and press **Use** to give the selected part that footprint, with its 3D model when one of your model folders has it.
@@ -336,7 +341,11 @@ Parts heat up from the real power they lose (**Parts warm up, overheat and fail*
 - **Capacitor types:** ceramic (Y5V, X7R, C0G), film, mica, tantalum and supercaps, each behaving like the real type.
 - **Inputs that change over time:** any setting can follow a ramp, a sine, steps, random values or your own table.
 - **Optional effects:** heat spreading between parts, electrical noise from motors and PWM, and magnetic fields acting on Hall sensors and reed switches.
-- **Several sheets per circuit**, with tidy-up and align tools.
+- **Several sheets per circuit**, with tidy-up and align tools, and **hierarchical sheets**: select part of a circuit and turn it into a block you can open (Tools → Selection → hierarchical sheet).
+- **Schematic structure like KiCad:** buses (`D[0..7]`), no-connect flags, gates and op-amps sharing one chip (U1A, U1B…), automatic reference numbering, a title block and frame, and the schematic as a **PDF** with every sheet.
+- **Design variants:** one schematic, several builds, where parts are not fitted (DNP) or have other values. The active variant is what the simulator runs and what the parts list contains.
+- **Design blocks:** save a piece of schematic (a power supply, a USB input…) and drop it into any circuit.
+- **On the breadboard and the PCB too:** while it runs, LEDs light, switches and buttons can be clicked, current runs along the leads and the copper, and hovering a pad shows its voltage and current.
 
 </details>
 
@@ -347,7 +356,10 @@ Parts heat up from the real power they lose (**Parts warm up, overheat and fail*
 
 - **Graph** with Chart, Scope (trigger, level, edge, measurements), FFT and Logic modes. Logic decodes UART, I²C, SPI, WS2812 and DHT traffic.
 - **Multimeter**, voltmeters and ammeters, and an **Oscilloscope** part with its own window.
-- **Tools menu:** frequency response, AC analysis (gain, phase, impedance, noise), parameter sweeps, Monte Carlo tolerances.
+- **Analyze window:** frequency response, AC analysis (gain, phase, impedance, noise), parameter and temperature sweeps, Monte Carlo tolerances (as one number per run, or as the whole waveform's spread over time — **Tools → Tolerance check**), **loop gain (FRA)** for switching converters, **poles and zeros**, **sensitivity**, **distortion** (THD and harmonics) and **S-parameters** (saved as Touchstone). Sweeps run on every core.
+- **Measurements and formulas:** graph formulas such as `V(out)*I(R1)`, and LTspice-style `.meas` lines (average, RMS, peak-to-peak, rise time, frequency, duty, find-when, trig/targ), `.four` and `.tf`.
+- **SPICE:** import manufacturers' models (`.model`, `.subckt`, `.lib` with their `.include` files) as parts that simulate with their own circuit; controlled sources (E, G, F, H), behavioural B sources and transmission lines. The **SPICE netlist** window shows the circuit as text, and runs any netlist you type or open (`.op`, `.tran`, `.meas`, `.temp`, `.ic`, string parameters, `.savebias` / `.loadbias`). The simulation state can be saved and started from.
+- **Front panels:** the signal generator, the bench supply and the new **word generator** open as real-looking instruments with knobs and displays, over any view.
 - **Checks:** the wiring check (like KiCad's ERC), and **Problems**, every check in one list.
 - **Design helper** (describe it: "low-pass at 1 kHz", "LED from 12 V"), resistor calculator, part-number lookup.
 - **Learning:** challenges and fault finding, where one part is secretly broken and you find it.
@@ -361,13 +373,17 @@ Parts heat up from the real power they lose (**Parts warm up, overheat and fail*
 
 - Batteries, supplies, solar cells, regulators, buck and boost converters.
 - Resistors, pots, capacitors, inductors, crystals, fuses.
-- Diodes, LEDs (3, 5 and 10 mm), transistors and MOSFETs. Choose an **exact part** (2N3904, IRLZ44N, AO3400…) with its real datasheet behaviour.
+- Diodes, Schottky diodes, zeners and TVS, LEDs, transistors, MOSFETs and JFETs, op-amps, comparators and regulators. Choose an **exact part** from the side panel's searchable list — 1N4148, 1N4007, SS34, BZX55C5V1, P6KE18A, a 5 mm blue or a 3 W UV LED, 2N3904, IRLZ44N, J201, TL072, LM393, AMS1117-3.3 and nearly 1,000 more — with its real datasheet behaviour.
 - Logic gates with 2–8 inputs, 555, op-amps, comparators, shift registers, IC sockets.
 - 63 sensors and digital sensor modules (BME280, DS18B20, MPU6050, VL53L0X…).
 - Motors, servos, steppers and drivers, relays, solenoids, speakers and buzzers.
 - Displays (LCD, OLED, 7-segment, NeoPixels), LED strips (single colour and RGB) and pin headers.
-- Microcontroller boards and bare chips.
-- **Custom parts:** draw your own, write their behaviour, or import one from a datasheet.
+- **KiCad's whole library, built in:** all 20,689 symbols and 13,249 footprints of KiCad 7.0.11, sorted into the parts list's own sections (Power → Linear regulators, Microcontrollers → STM32F4, Sensors → Temperature…; a ✓ marks the ones that simulate), the parts search and **Tools → KiCad library**. About 670 of them are parts the program already has — KiCad's generic resistor, capacitor and transistor symbols, power symbols, the NE555, 78xx regulators, an ATmega328P, Arduino boards, pin headers — so they are not listed twice: picking one (from search) places the program's own part with the exact values, the part number and KiCad's footprint. KiCad's part-numbered transistors, MOSFETs, diodes, Schottkys, zeners, LEDs, bridge rectifiers, thyristors and 8-pin op-amps (about 2,000 in all) are not separate parts either: they are in the **Exact part** list on the right of the matching part — select an NPN transistor and pick BC546, or an op-amp and pick AD8021 — which gives it KiCad's package and pinout on the board (and the model, where the program has one). Selecting a KiCad part shows its description, datasheet, footprint, pins and what the simulator makes of it. About 5,800 of them simulate: resistors, capacitors, diodes, zeners, LEDs, transistors and MOSFETs become the built-in parts, and chips keep KiCad's drawing with their behaviour built inside from the program's own parts — every gate and flip-flop of 74xx and 4000-series logic, every amplifier of a dual or quad op-amp or comparator, linear and switching regulators, voltage references, optocouplers, digital isolators, current and temperature sensors, DC-DC and AC-DC modules and resistor networks, each powered from the chip's own supply pins (an unpowered 74HC00 does nothing). The rest (microcontrollers, interface chips) connect and go on the breadboard, perfboard and PCB. Each part gets KiCad's footprint, with all its pads, slots and locating holes, and KiCad's own 3D model — all 6,622 of KiCad's models are built in; the parts KiCad has no model for get one made for what they are (valves, relays, jacks, RJ45 and USB sockets, QFN and BGA chips with their leads or balls, modules, displays…), and beside the breadboard they are drawn as they look from above. Your own `.kicad_sym` libraries, or the libraries of a newer KiCad on your computer, can be added too.
+- **Fritzing parts, built in:** about 1,240 parts from the Fritzing parts library (sensors, breakout boards, modules, shields, development boards, connectors, displays, SparkFun and Adafruit parts) with Fritzing's own schematic and breadboard drawings, its copper pads, and a 3D model of what it is (a breakout board in its maker's colour on its header pins, a chip with its leads, a connector, a display…). They are sorted into the parts list's own sections, next to KiCad's parts of the same kind (Sensors → Motion & position, Modules → GPS, Microcontrollers → Shields and add-on boards…), and are in the parts search and the library manager. About 300 Fritzing parts that the program already has (capacitors in other packages, pin headers, the DS18B20, 74HC595, steppers, servos…) are left out.
+- **Exact parts with datasheet models:** about 1,000 open models written from datasheet figures — 83 op-amps (LM358, TL072, NE5532, OP07, MCP6002…), comparators, 97 regulators (fixed, low-dropout, adjustable like the LM317, LM350 and LM338, and negative like the 79xx and LM337), 13 shunt references (TL431, TLV431…), 147 diodes and Schottky diodes, 341 zeners and TVS, 62 LEDs, JFETs and every BJT and MOSFET of the transistor library. Each is in the matching part's **Exact part** list on the right (select a Voltage regulator and pick LM317, or a Shunt reference and pick TL431), with its own lead order on the board. The same models are written as a SPICE library (`spec/spice/cw-models.lib`, under **Import SPICE models → The built-in library**), and LTspice-style B sources are read as LTspice writes them.
+- Microcontroller boards and bare chips, programmed in code or with a **flowchart** (right-click the board → Program with a flowchart…), which becomes an Arduino sketch or MicroPython.
+- **Custom parts:** draw your own, write their behaviour, import one from a datasheet or a SPICE model.
+- **Library manager** (Tools): built-in parts, your own parts, design blocks and plugins in one place, shared as a `.cwlib` file.
 
 </details>
 
@@ -378,10 +394,10 @@ Parts heat up from the real power they lose (**Parts warm up, overheat and fail*
 
 - **Breadboard:** automatic layout, numbered build steps, colour bands, and a check against the schematic.
 - **Perfboard:** automatic layout and wiring, parts on either side, movable and bendable wires, pin names on hover, and a check.
-- **PCB:** KiCad-style board design. Any board shape (templates, outlines, cutouts, slots), 1–6 copper layers with a stackup, through, blind, buried and micro vias, parts on both sides. Auto place that keeps parts on the board, and an auto router on every layer with rip-up and retry, 45° tracks, wire links on single-sided boards and differential pairs. **Best of 8** tries several placements and keeps the best routed one; tracks re-route live while you move a part, in 2D or 3D. KiCad footprint libraries and 3D model folders can be added and used. An interactive router (shove, walk around, pairs, length tuning). Copper zones and planes with thermal reliefs, keep-outs, drawings, dimensions, QR codes and logos. Net classes and rules, a full design-rule check (live while you work), snapping, align and distribute, a net inspector, and calculators for track width, via current, impedance and clearance.
+- **PCB:** KiCad-style board design. Any board shape (templates, outlines, cutouts, slots), 1–6 copper layers with a stackup, through, blind, buried and micro vias, parts on both sides. Auto place that keeps parts on the board, and an auto router on every layer with rip-up and retry, 45° tracks, wire links on single-sided boards and differential pairs. **Best of 8** tries several placements and keeps the best routed one; tracks re-route live while you move a part, in 2D or 3D. KiCad footprint libraries and 3D model folders can be added and used. An interactive router (shove, walk around, pairs, length tuning). Copper zones and planes with thermal reliefs, keep-outs, drawings, dimensions, QR codes and logos. Net classes and rules with a **graphical rule editor** (clearance matrix, a drawing of each rule, what it finds now; via drill, annular ring and edge-clearance rules, wildcard names), a full design-rule check (live while you work), **pad stacks** (other pad sizes on the inner layers and the back), **pin and gate swapping** that goes back into the schematic, snapping, align and distribute, a net inspector, and calculators for track width, via current, impedance and clearance.
 - **Looks:** change any part's schematic symbol, footprint, breadboard drawing or 3D model. Real model files work (STEP, WRL, STL, OBJ, GLB).
 - **3D:** realistic, clean and technical styles, parts you can drag, a view from below, with export to PNG, GLB and STEP (built in the background).
-- **Manufacturing:** Gerber X2 with a job file, drill files per via span, pick-and-place, BOM, IPC-D-356, drill map, assembly drawing (PDF), PDF / SVG plots, panels, JLCPCB / PCBWay order files, KiCad board export and import. The Gerbers are checked against gerbv, an independent Gerber viewer.
+- **Manufacturing:** Gerber X2 with a job file, drill files per via span, pick-and-place, BOM, IPC-D-356, drill map, assembly drawing (PDF), PDF / SVG plots, panels, JLCPCB / PCBWay order files, **IPC-2581** and **ODB++**, KiCad board export and import. The Gerbers are checked against gerbv, an independent Gerber viewer.
 
 </details>
 
@@ -390,11 +406,25 @@ Parts heat up from the real power they lose (**Parts warm up, overheat and fail*
 
 <br>
 
-- **Files:** circuits are saved as `.circuit.json`.
+- **Files:** circuits are saved as `.circuit.json`. A file is written completely before it replaces the old one, so a full disk or a crash in the middle never costs you the last good version; if saving fails, the program says so and offers another place. Damaged or odd files (circuits, KiCad, SPICE, 3D models…) end in a message instead of closing the program.
 - **Version history:** automatic snapshots while you work, and named versions (`Ctrl+Shift+S`).
 - **Crash recovery:** if the program closes unexpectedly, your unsaved work is offered back next time, and a window explains what went wrong with a **Report it…** button that fills in the details for you.
-- **Exports:** parts list (BOM), SPICE and KiCad netlists, SVG / PNG pictures, graph data (CSV). KiCad and SPICE netlists can also be imported. Board files are named after your circuit (`Name_PCB…`, `Name_PerfBoard…`, `Name_Breadboard.png`).
+- **Exports:** parts list (BOM), SPICE and KiCad netlists, schematic PDF, SVG / PNG pictures, graph data (CSV).
+- **Check against a real board:** *Tools → Check against a real board…* gives you a sketch for your Arduino or ESP32, and compares what it prints with what the simulator gives, line by line.
+- **Imports:** KiCad, SPICE, Altium / Protel, Cadence Allegro (Telesis) and PADS netlists, and Eagle schematics and boards (parts, connections and, for boards, where the parts sit). Board files are named after your circuit (`Name_PCB…`, `Name_PerfBoard…`, `Name_Breadboard.png`).
 - **Report a problem** in the Help menu: see [Questions and problems](#questions-and-problems).
+
+</details>
+
+<details>
+<summary><b>Teaching, scripting and languages</b></summary>
+
+<br>
+
+- **Courseware:** the lesson editor makes lessons of pages, each with text, the circuit to start from, and a task (a question, or a value the circuit must read). Students open the `.cwlesson` file and work through it beside the circuit.
+- **Classroom mode:** full screen, larger, side panels away, with pens, a highlighter and a laser pointer over the circuit (Tools → Classroom mode).
+- **Scripts and plugins:** JavaScript with a `cw` object that reads and changes the circuit, runs the simulator and reads voltages (`cw.add`, `cw.wire`, `cw.set`, `cw.simulate`, `cw.v('OUT')`, `cw.check()`). Save a script as a plugin to run it again.
+- **Languages:** menus and windows in English, Deutsch, Español, Français, Italiano, Português and Македонски (View → Language). **Make a translation file** writes every text to translate, for your own language.
 
 </details>
 
@@ -536,7 +566,7 @@ That function or library isn't part of the simulation yet. It does nothing, and 
 
 <br>
 
-Switching converters and large circuits need many small time steps. For microcontroller PWM, keep **Circuit panel → Simulation → PWM** on **Fast** (the default): LEDs, strips and motors get the same average power with far fewer steps. Choose **Exact** only to see the real PWM frequency on the scope or to measure switching losses.
+The simulation runs on its own processor thread, so the window stays smooth even when a circuit is heavy, and since version 2.26 it uses a sparse matrix solver and exact transistor models that make it several times faster with the same results. Version 2.36 made it faster again, above all on Windows, and the 3D views with it. Microcontroller sketches keep their own exact clock, so their timing does not change with the simulation speed or step size. The **What slows the simulation** card in the Circuit panel shows where the time goes. Switching converters and large circuits still need many small time steps. For microcontroller PWM, keep **Circuit panel → Simulation → PWM** on **Fast** (the default): LEDs, strips and motors get the same average power with far fewer steps. Choose **Exact** only to see the real PWM frequency on the scope or to measure switching losses.
 
 </details>
 
@@ -555,6 +585,9 @@ You need a free GitHub account to send it. Or open an issue yourself on the [Iss
 
 ## Credits and licence
 
+The built-in KiCad symbol, footprint and 3D model libraries are © the KiCad Library Team and contributors, used under CC-BY-SA 4.0 with the KiCad library exception (designs you make with them are not bound by the licence; see `spec/kicad/` in the source). The built-in Fritzing parts are © Fritzing and their authors, used under CC-BY-SA 3.0 (see `spec/fritzing/`). The SPICE models in `spec/spice/` were written for this program and are free to use (CC0).
+
+
 <div align="center">
 
 **Circuit Workbench** is created by **Igor Mehandjiski**<br>
@@ -568,10 +601,11 @@ Released under the **MIT licence**; the `LICENSE` file comes with every download
 
 The program includes:
 
+- **Mathematics:** the simulator's exp, ln and pow follow ARM's optimized-routines (MIT) and FreeBSD's msun library. Their licences are included.
 - **Fonts:** Barlow Semi Condensed and JetBrains Mono (SIL Open Font Licence), and part of DejaVu Sans (Bitstream Vera licence). Their licences are included.
 - **Interface:** drawn with [egui](https://github.com/emilk/egui).
 
 <div align="center">
 <br>
-<sub>Arduino, ESP32, Raspberry Pi and KiCad are trademarks of their respective owners. Circuit Workbench is not affiliated with them.</sub>
+<sub>Arduino, ESP32, Raspberry Pi, KiCad, Fritzing and LTspice are trademarks of their respective owners. Circuit Workbench is not affiliated with them.</sub>
 </div>
