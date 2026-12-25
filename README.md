@@ -75,8 +75,8 @@ Get the newest version from the **[Releases page](https://github.com/PoisonTheIg
 | Your computer | Download | How to install |
 |---|---|---|
 | **Windows** 10 / 11 | `CircuitWorkbench-X.Y.Z-windows-x64.zip` | Unzip it anywhere (Desktop, Documents…) and double-click **CircuitWorkbench.exe**. Nothing else to install. |
-| **Linux** (Ubuntu, Debian, Mint…) | `circuit-workbench_X.Y.Z_amd64.deb` | `sudo apt install ./circuit-workbench_X.Y.Z_amd64.deb`. It then appears in your applications menu. |
-| **Linux** (any) | `circuit-workbench-X.Y.Z-linux-x86_64.tar.gz` | Unpack it and run `circuit-workbench`. Run `install.sh` from the same folder to add it to your menu. |
+| **Linux** (Ubuntu 20.04, Debian 11, Mint 20 or newer) | `circuit-workbench_X.Y.Z_amd64.deb` | `sudo apt install ./circuit-workbench_X.Y.Z_amd64.deb`. It then appears in your applications menu. |
+| **Linux** (any other from 2020 on) | `circuit-workbench-X.Y.Z-linux-x86_64.tar.gz` | Unpack it and run `circuit-workbench`. Run `install.sh` from the same folder to add it to your menu. |
 | **macOS** | Not available yet | A Mac version is planned. |
 
 > [!NOTE]
@@ -213,7 +213,7 @@ Open the **PCB** tab. The parts are placed automatically; press **Auto route** a
 <img src="docs/images/pcb-zones.png" alt="A four-layer board with a ground plane, a copper zone, a keep-out, a slot, a QR code and a dimension" width="100%">
 
 - **Board shape:** pick a template (Arduino Uno shield, Raspberry Pi HAT, Pico, Eurocard, round 50 mm) or draw any outline, round board, cutouts and slots. Auto place keeps every part inside the shape.
-- **Layers:** 1, 2, 4 or 6 copper layers with an editable stackup. The router uses all of them, routes at 45°, adds wire links on single-sided boards and, if you allow it, blind and buried vias.
+- **Layers:** 1, 2, 4 or 6 copper layers with an editable stackup. The router uses all of them, routes at 45°, adds wire links on one-layer boards (with the copper at the top or at the bottom) and, if you allow it, blind and buried vias.
 - **Zones:** draw a copper zone (a ground plane, for example) with its net, priority, clearance and thermal reliefs; its pads count as connected, so no tracks are drawn for them. Keep-out areas keep tracks, vias, copper or parts away.
 - **Track** is an interactive router: *Shove* pushes other tracks aside, *Walk around* goes round them, `V` puts a via where the track has reached and carries on on the other layer. **Pair** routes differential pairs; the auto router also routes them side by side and evens out their lengths.
 - **Moving parts:** drag them in 2D or in the 3D view, or nudge them with the arrow keys. With **Re-route while moving** on (the default), their tracks are routed again live as you go.
@@ -266,6 +266,7 @@ Click the board. Its panel shows that it is running, and the **Serial monitor** 
 - **Boards:** Arduino Uno, Nano, Mega and others, ESP32 boards (DevKitC, C3 SuperMini, S3…), ESP8266, Raspberry Pi Pico (C++ or MicroPython), and bare chips like the ATmega328P.
 - **Pins:** `pinMode`, `digitalWrite` / `digitalRead`, `analogRead` / `analogWrite`, real PWM frequencies (`analogWriteFrequency`, ESP32 LEDC), interrupts (`attachInterrupt`), hardware timers, `tone`, `millis` / `delay`.
 - **Text and memory:** `Serial`, `String`, C strings (`sprintf`, `strcpy`…), `PROGMEM`, raw string literals, lambdas.
+- **C++:** `#if` and macros, structs and classes, pointers and references, overloaded functions, simple templates, `std::vector`. Not yet: `goto`, `union`, `try`, `std::map`, and sketches in several files.
 - **Common libraries:** Servo, Stepper, AccelStepper, Encoder, LiquidCrystal, Adafruit SSD1306 / NeoPixel, DHT, HX711, MPU6050, BME280, DS18B20, Keypad, EEPROM / Preferences, WiFi, web servers, and more.
 
 A function the simulator doesn't know does nothing and leaves a note in the serial monitor, instead of stopping your sketch.
@@ -585,25 +586,45 @@ You need a free GitHub account to send it. Or open an issue yourself on the [Iss
 
 ## Credits and licence
 
-The built-in KiCad symbol, footprint and 3D model libraries are © the KiCad Library Team and contributors, used under CC-BY-SA 4.0 with the KiCad library exception (designs you make with them are not bound by the licence; see `spec/kicad/` in the source). The built-in Fritzing parts are © Fritzing and their authors, used under CC-BY-SA 3.0 (see `spec/fritzing/`). The SPICE models in `spec/spice/` were written for this program and are free to use (CC0).
-
-
 <div align="center">
 
 **Circuit Workbench** is created by **Igor Mehandjiski**<br>
 Instagram [**@igi.bites**](https://www.instagram.com/igi.bites/)
 
+© 2026 Igor Mehandjiski. All rights reserved.
+
 </div>
 
 <br>
 
-Released under the **MIT licence**; the `LICENSE` file comes with every download.
+Circuit Workbench is **free to use and free to share**. It isn't open source: the source code is not published.
 
-The program includes:
+| You may | You may not |
+|---|---|
+| use it free of charge, at home, at school and at work, on as many computers as you like | change it, add code to it, or share a changed version |
+| give complete, unchanged copies to others, free of charge | rename it, remove the author's name, or present it as your own work |
+| keep, publish and sell what you make with it: circuits, boards, files | sell it, or pack it together with other software or advertising |
+| add your own parts, plugins and translations with the tools in the program | take it apart to get at its code, except where the law allows that anyway |
 
-- **Mathematics:** the simulator's exp, ln and pow follow ARM's optimized-routines (MIT) and FreeBSD's msun library. Their licences are included.
-- **Fonts:** Barlow Semi Condensed and JetBrains Mono (SIL Open Font Licence), and part of DejaVu Sans (Bitstream Vera licence). Their licences are included.
-- **Interface:** drawn with [egui](https://github.com/emilk/egui).
+The table is a summary. The `LICENSE` file in every download has the exact terms; from version 2.37.1 on it is also in the program, under **Help → About Circuit Workbench**. For anything beyond it, ask [@igi.bites](https://www.instagram.com/igi.bites/).
+
+**Download it only from the [Releases page](https://github.com/PoisonTheIgiData/Circuit-Workbench-/releases).** GitHub shows a SHA-256 sum next to every file there. If you got a copy from somewhere else, compare its sum: when it differs, the file has been changed, and you shouldn't run it. On Windows, this shows the sum of a file:
+
+```
+certutil -hashfile CircuitWorkbench-2.37.1-windows-x64.zip SHA256
+```
+
+### Made by others
+
+These parts keep their own licences, which come with every download:
+
+- **KiCad libraries** (symbols, footprints, 3D models): © the KiCad Library Team and contributors, CC-BY-SA 4.0 with the KiCad library exception. Designs you make with them are not bound by that licence.
+- **Fritzing parts:** © Fritzing and their authors, CC-BY-SA 3.0.
+- **Mathematics:** the simulator's exp, ln and pow follow ARM's optimized-routines (MIT) and FreeBSD's msun library.
+- **Fonts:** Barlow Semi Condensed and JetBrains Mono (SIL Open Font Licence), and part of DejaVu Sans (Bitstream Vera licence).
+- **Interface:** drawn with [egui](https://github.com/emilk/egui). All libraries are listed with their licences in `licences/THIRD-PARTY.txt`.
+
+The program's own SPICE models were written for it and may be used freely (CC0).
 
 <div align="center">
 <br>
